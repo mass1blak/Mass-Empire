@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MASS Empire — Build Your Fortune</title>
+<meta name="theme-color" content="#0b0f14" />
+
+<style>
+  :root{
+    --bg:#0b0f14;           /* luxury black-blue */
+    --card:#0f151d80;       /* glass */
+    --line:#1e2a38;         /* separators */
+    --gold1:#FDD66B;        /* liquid gold */
+    --gold2:#F5B642;
+    --gold3:#D28B19;
+    --emerald:#00d18f;      /* accent */
+    --shadow: rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background: radial-gradient(1100px 700px at 20% -10%, #101828 0%, #0b0f14 60%),
+                         radial-gradient(900px 600px at 110% 110%, #08131a 0%, #0b0f14 55%);
+    color:#e6edf5; font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+
+  /* Animated golden rays behind hero */
+  .rays{
+    position:absolute; inset:-20vmax; pointer-events:none;
+    background: conic-gradient(from 0deg,
+      transparent 0 10deg, rgba(253,214,107,.14) 10deg 12deg, transparent 12deg 22deg,
+      rgba(253,214,107,.08) 22deg 24deg, transparent 24deg 36deg,
+      rgba(253,214,107,.14) 36deg 38deg, transparent 38deg 50deg,
+      rgba(253,214,107,.08) 50deg 52deg, transparent 52deg 64deg);
+    filter: blur(1px);
+    animation: spin 26s linear infinite;
+    opacity:.35;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Subtle floating particles */
+  .spark{
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #fff 0% , #fff0 60%);
+    opacity:.18; filter: blur(0.5px); animation: float 10s ease-in-out infinite;
+  }
+  .s1{width:6px;height:6px; left:12%; top:30%; animation-duration:12s}
+  .s2{width:8px;height:8px; left:78%; top:18%; animation-duration:15s}
+  .s3{width:5px;height:5px; left:60%; top:70%; animation-duration:11s}
+  .s4{width:7px;height:7px; left:28%; top:78%; animation-duration:13s}
+  @keyframes float { 0%,100%{ transform: translateY(-6px)} 50%{ transform: translateY(6px)} }
+
+  .wrap{position:relative; width:min(980px, 92vw); z-index:2}
+
+  .hero{
+    display:grid; grid-template-columns: 1fr auto; gap:min(4vw,32px); align-items:center;
+  }
+
+  /* Gold brand title */
+  .title{
+    line-height:1.05; margin:0;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing:.5px;
+    background: linear-gradient(180deg, var(--gold1), var(--gold2) 55%, var(--gold3));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 12px 30px rgba(253,214,107,.22);
+  }
+  .subtitle{
+    margin:.35rem 0 0; color:#a8b3c7; font-size: clamp(14px, 2.1vw, 18px)
+  }
+
+  /* Glass card with coin + CTA */
+  .card{
+    grid-column: 1 / -1;
+    margin-top:min(4vw,28px);
+    background: linear-gradient(180deg, #101822aa, #0a1219aa);
+    border: 1px solid #233144;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px var(--shadow), inset 0 1px 0 #2b3a50;
+    padding: clamp(18px, 4vw, 32px);
+    display:grid; grid-template-columns: auto 1fr; align-items:center; gap:clamp(16px, 3.5vw, 28px);
+  }
+
+  /* Inline SVG coin holder */
+  .coin{
+    width:clamp(96px, 16vw, 140px); aspect-ratio:1; position:relative;
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,.5));
+  }
+
+  /* Golden shine sweep */
+  .shine{
+    position:absolute; inset:0; border-radius:50%;
+    background: conic-gradient(from 120deg,
+      transparent 0 60deg, rgba(255,255,255,.55) 60deg 62deg, transparent 62deg 360deg);
+    animation: sweep 2.4s ease-in-out infinite;
+    mix-blend-mode: screen; pointer-events:none;
+  }
+  @keyframes sweep { 0%{ transform: rotate(-40deg)} 50%{ transform: rotate(20deg)} 100%{ transform: rotate(100deg)} }
+
+  /* CTA buttons */
+  .actions{display:flex; flex-wrap:wrap; gap:12px}
+  .cta{
+    appearance:none; cursor:pointer; border:none; border-radius:12px;
+    padding:14px 22px; font-weight:700; font-size:16px; letter-spacing:.3px;
+    color:#101418; background: linear-gradient(180deg, var(--gold1), var(--gold2));
+    box-shadow: 0 10px 22px rgba(250, 193, 78, .35), inset 0 1px 0 #fff6;
+    transition: transform .08s ease, box-shadow .2s ease;
+  }
+  .cta:hover{ box-shadow: 0 14px 28px rgba(250,193,78,.45), inset 0 1px 0 #fff8}
+  .cta:active{ transform: translateY(1px) scale(.99) }
+
+  .ghost{
+    background: transparent; color:#b7c3d8; border:1px solid #2b3a50;
+    box-shadow:none;
+  }
+  .ghost:hover{ background:#0f151d; }
+
+  /* KPI/score mini panel */
+  .stats{
+    grid-column: 1 / -1;
+    margin-top:14px; display:flex; gap:16px; flex-wrap:wrap
+  }
+  .pill{
+    background: #0f151d; border:1px solid #233144; color:#cdd6e3;
+    padding:10px 14px; border-radius:999px; font-size:14px;
+    box-shadow: 0 6px 18px var(--shadow), inset 0 1px 0 #2a3850;
+  }
+  .pill strong{ color: var(--gold1)}
+
+  /* Ticker */
+  .ticker{
+    margin-top:18px; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line);
+    overflow:hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .loop{
+    display:inline-block; white-space:nowrap; padding-block:10px;
+    animation: marquee 24s linear infinite;
+    color:#93a3ba
+  }
+  @keyframes marquee { to { transform: translateX(-50%) } }
+  .dot{margin:0 14px; color:#33475f}
+
+  footer{
+    margin-top:18px; color:#7f8ea6; font-size:12px; text-align:center
+  }
+
+  /* Mobile */
+  @media (max-width:720px){
+    .card{ grid-template-columns: 1fr; text-align:center }
+    .actions{ justify-content:center }
+  }
+</style>
+</head>
+<body>
+  <div class="rays"></div>
+  <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1 class="title">MASS Empire</h1>
+        <p class="subtitle">A luxurious business clicker. Build, acquire, and watch your wealth shine.</p>
+      </div>
+
+      <!-- Hero coin (inline SVG so no external assets) -->
+      <div class="coin" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label="Gold coin">
+          <defs>
+            <radialGradient id="g" cx="35%" cy="35%">
+              <stop offset="0%"  stop-color="#fff7cc"/>
+              <stop offset="40%" stop-color="#FDD66B"/>
+              <stop offset="70%" stop-color="#F5B642"/>
+              <stop offset="100%" stop-color="#D28B19"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="88" fill="url(#g)" stroke="#b97a11" stroke-width="8"/>
+          <circle cx="100" cy="100" r="60" fill="none" stroke="#e8c05a" stroke-width="6"/>
+          <text x="50%" y="54%" text-anchor="middle" font-size="52" font-weight="800" fill="#2a1b00">M</text>
+        </svg>
+        <div class="shine"></div>
+      </div>
+
+      <div class="card">
+        <!-- Glass card content -->
+        <div style="display:flex; gap:16px; align-items:center; justify-content:center; flex-wrap:wrap">
+          <button class="cta" id="play">▶ Play in Telegram</button>
+          <button class="cta ghost" id="demo">Try Demo Tap</button>
+        </div>
+
+        <div class="stats">
+          <div class="pill">Balance: <strong id="bal">$0</strong></div>
+          <div class="pill">ROI Boost: <strong>+12%</strong></div>
+          <div class="pill">Daily Streak: <strong>Day 1</strong></div>
+        </div>
+
+        <div class="ticker">
+          <div class="loop">
+            Own skyscrapers <span class="dot">•</span> Expand franchises
+            <span class="dot">•</span> Hire elite managers <span class="dot">•</span>
+            Prestige multipliers <span class="dot">•</span> Global leaderboard
+            <span class="dot">•</span> VIP events &amp; jackpots
+            &nbsp;&nbsp;&nbsp;&nbsp;Own skyscrapers <span class="dot">•</span> Expand franchises
+            <span class="dot">•</span> Hire elite managers <span class="dot">•</span>
+            Prestige multipliers <span class="dot">•</span> Global leaderboard
+            <span class="dot">•</span> VIP events &amp; jackpots
+          </div>
+        </div>
+      </div>
+
+      <footer>Designed for the high-rollers of Telegram. © MASS Empire</footer>
+    </section>
+  </main>
+
+<script>
+  // Demo counter for the page (no backend needed)
+  let balance = 0;
+  const inc = () => {
+    balance += 10;
+    document.getElementById('bal').textContent = '$' + balance.toLocaleString();
+  };
+  document.getElementById('demo').addEventListener('click', inc);
+  // Let users tap the coin too
+  document.querySelector('.coin').addEventListener('click', inc);
+
+  // Open the Telegram game when "Play" is tapped
+  document.getElementById('play').addEventListener('click', () => {
+    // If you already have your bot + short_name set, this deep link opens the game.
+    // Replace MASSempire and Mass995Bot if needed.
+    const tme = 'https://t.me/Mass995Bot?game=MASSempire';
+    window.open(tme, '_blank');
+  });
+</script>
+</body>
+</html>
